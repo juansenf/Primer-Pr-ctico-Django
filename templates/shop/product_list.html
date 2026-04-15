@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Productos - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .catalog {
+        margin-bottom: 3rem;
+    }
+    
+    .catalog h1 {
+        margin-bottom: 2rem;
+        color: #333;
+    }
+    
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 2rem;
+    }
+    
+    .product-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+    
+    .product-info {
+        padding: 1.5rem;
+    }
+    
+    .product-category {
+        color: #667eea;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .product-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .product-price {
+        font-size: 1.5rem;
+        color: #764ba2;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+    
+    .product-stock {
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .stock-available {
+        color: #27ae60;
+    }
+    
+    .stock-low {
+        color: #f39c12;
+    }
+    
+    .stock-unavailable {
+        color: #e74c3c;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="catalog">
+    <h1>{{ page_title }}</h1>
+    
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    <span>📱</span>
+                </div>
+                <div class="product-info">
+                    <div class="product-category">{{ product.category }}</div>
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">${{ product.price }}</div>
+                    <div class="product-stock">
+                        {% if product.stock > 0 %}
+                            {% if product.stock > 10 %}
+                                <span class="stock-available">✓ Disponible ({{ product.stock }} unidades)</span>
+                            {% else %}
+                                <span class="stock-low">⚠ Pocas unidades ({{ product.stock }})</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="stock-unavailable">✗ Agotado</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'shop:product_detail' product.id %}" class="btn">Ver Detalles</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-message">
+            <h2>No hay productos disponibles</h2>
+            <p>Intenta más tarde o contacta con nuestro equipo de soporte.</p>
+            <a href="{% url 'home' %}" class="btn">Volver al Inicio</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
